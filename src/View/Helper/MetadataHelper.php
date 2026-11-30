@@ -278,7 +278,6 @@ class MetadataHelper extends Helper
         $publication = $publication ?? $this->getPublication();
 
         $output = '';
-        // Keyed by property, so that `+` merges by property instead of overwriting by list position.
         $defaults = [
             'og:url' => ['property' => 'og:url', 'content' => Router::url(null, true)],
             'og:title' => ['property' => 'og:title', 'content' => htmlspecialchars($this->getShortTitle($object, $publication))],
