@@ -34,21 +34,21 @@ class AuthenticationServiceProvider implements AuthenticationServiceProviderInte
             'queryParam' => 'redirect',
         ]);
 
-        // Load identifiers
-        $this->authService->loadIdentifier('Authentication.Password', [
-            'fields' => [
-                'username' => 'username',
-                'password' => 'password_hash',
-            ],
-            'resolver' => [
-                'className' => 'Authentication.Orm',
-                'finder' => 'login',
-            ],
-        ]);
-
         // Load the authenticators, you want session first
         $this->authService->loadAuthenticator('Authentication.Session');
         $this->authService->loadAuthenticator('Authentication.Form', [
+            'identifier' => [
+                'Authentication.Password' => [
+                    'fields' => [
+                        'username' => 'username',
+                        'password' => 'password_hash',
+                    ],
+                    'resolver' => [
+                        'className' => 'Authentication.Orm',
+                        'finder' => 'login',
+                    ],
+                ],
+            ],
             'fields' => [
                 'username' => 'username',
                 'password' => 'password',
