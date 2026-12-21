@@ -9,6 +9,7 @@ use Cake\TestSuite\TestCase;
 use Cake\View\View;
 use Chialab\FrontendKit\View\Helper\PlaceholdersHelper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * {@see \Chialab\FrontendKit\View\Helper\PlaceholdersHelper} Test Case
@@ -160,5 +161,62 @@ class PlaceholdersHelperTest extends TestCase
     {
         $contents = $this->Placeholders->template($this->object, 'body');
         $this->assertSame('<p>Hello World image1</p>image2', $contents);
+    }
+
+    /**
+     * Data provider for {@see PlaceholdersHelperTest::testDecodeParams()}.
+     *
+     * @return array<string, array{mixed, array}>
+     */
+    public static function decodeParamsProvider(): array
+    {
+        return [
+            'null' => [null, []],
+            'empty string' => ['', []],
+            'json object' => ['{"href":"https://example.com/","target":"_blank"}', ['href' => 'https://example.com/', 'target' => '_blank']],
+            'json scalar' => ['"undefined"', []],
+            'invalid json' => ['undefined', []],
+            'array' => [['class' => 'test'], ['class' => 'test']],
+        ];
+    }
+
+    /**
+     * Test {@see PlaceholdersHelper::decodeParams()}.
+     *
+     * @param mixed $params Params to decode.
+     * @param array $expected Expected result.
+     * @return void
+     */
+    #[DataProvider('decodeParamsProvider')]
+    public function testDecodeParams(mixed $params, array $expected): void
+    {
+        $this->assertSame($expected, PlaceholdersHelper::decodeParams($params));
+    }
+
+    /**
+     * Test {@see PlaceholdersHelper::template()} passes params to elements as they are by default.
+     *
+     * @return void
+     */
+    public function testTemplateRawParams(): void
+    {
+        $this->Placeholders->setConfig('template', fn(): string => 'Placeholders/params');
+        $contents = $this->Placeholders->template($this->object, 'body');
+        $this->assertSame("<p>Hello World image1 NULL</p>image2 '{\"class\":\"test\"}'", $contents);
+    }
+
+    /**
+     * Test {@see PlaceholdersHelper::template()} with `decodeParams` enabled.
+     *
+     * @return void
+     */
+    public function testTemplateDecodeParams(): void
+    {
+        $this->Placeholders->setConfig([
+            'template' => fn(): string => 'Placeholders/params',
+            'decodeParams' => true,
+        ]);
+        $contents = $this->Placeholders->template($this->object, 'body');
+        $this->assertSame("<p>Hello World image1 array (\n)</p>image2 array (\n  'class' => 'test',\n)", $contents);
     }
 }
