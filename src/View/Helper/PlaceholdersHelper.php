@@ -24,7 +24,28 @@ class PlaceholdersHelper extends Helper
         'relation' => 'placeholder',
         'extract' => null,
         'template' => null,
+        'decodeParams' => false,
     ];
+
+    /**
+     * Decode placeholder params, stored as a JSON string, into an array.
+     *
+     * @param mixed $params Placeholder custom params.
+     * @return array Decoded params, or an empty array if they are missing or not a JSON object.
+     */
+    public static function decodeParams(mixed $params): array
+    {
+        if (is_array($params)) {
+            return $params;
+        }
+        if (!is_string($params) || $params === '') {
+            return [];
+        }
+
+        $decoded = json_decode($params, true);
+
+        return is_array($decoded) ? $decoded : [];
+    }
 
     /**
      * Get a list of template paths to check.
@@ -142,8 +163,12 @@ class PlaceholdersHelper extends Helper
 
         $extract = $this->getConfig('extract', [static::class, 'defaultTemplater']);
         $template = $this->getConfig('template', [$this, 'getTemplate']);
+        $decodeParams = (bool)$this->getConfig('decodeParams');
 
-        return $extract($entity, $field, (array)$placeholder, function (EntityInterface $placeholder, $params = null) use ($entity, $field, $template): string {
+        return $extract($entity, $field, (array)$placeholder, function (EntityInterface $placeholder, $params = null) use ($entity, $field, $template, $decodeParams): string {
+            if ($decodeParams) {
+                $params = static::decodeParams($params);
+            }
             $element = $template($entity, $field, $placeholder, $params);
 
             return $this->getView()->element($element, [
